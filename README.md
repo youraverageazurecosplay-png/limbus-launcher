@@ -12,6 +12,8 @@ Built apps include an unmodified copy of [PlayCover 3.1.0](https://github.com/Pl
 
 Needs Apple silicon and macOS 14 or later. Building needs PlayCover in Applications.
 
+Help and bug reports: [Discord](https://discord.gg/QHBSNzDM5d). The bot that runs it is in `bot/`.
+
 ## Build
 
     ./build.sh

@@ -1,0 +1,19 @@
+{
+  "name": "limbusintosh-bot",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "triggers": {
+    "crons": [
+      "*/15 * * * *"
+    ]
+  },
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "GUILD_ID": "1587643359001051349",
+    "PUBLIC_KEY": "b582b767f7eda0546b6e0d52e5d98d811a3ca7a7c62ef0497a4b88ba5d8d168d",
+    "NEWS_CHANNEL": "1587644459234107535",
+    "TICKET_CATEGORY": "1587644464044712017"
+  }
+}

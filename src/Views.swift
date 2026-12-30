@@ -263,6 +263,7 @@ struct ContentView: View {
         items.append(PanelItem(id: "Open Game Log") { model.open(model.gameLogFile) })
         items.append(PanelItem(id: model.discordOn ? "Turn Off Discord Status" : "Turn On Discord Status") { model.toggleDiscord() })
         items.append(PanelItem(id: "Discord Application ID…") { model.setUpDiscord() })
+        items.append(PanelItem(id: "Discord Server / Report a Bug") { model.open(URL(string: "https://discord.gg/QHBSNzDM5d")!) })
         items.append(PanelItem(id: "Check for Updates…") { model.checkForUpdates(manual: true) })
         items.append(PanelItem(id: "Open PlayCover", disabled: model.playCover == nil) { if let app = model.playCover { model.open(app) } })
         return items
