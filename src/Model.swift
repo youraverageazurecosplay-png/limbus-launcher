@@ -7,6 +7,7 @@ let playCoverID = "io.playcover.PlayCover"
 struct NewsItem: Identifiable, Decodable {
     let gid: String
     let title: String
+    let contents: String?
     let url: String
     let date: TimeInterval
     var id: String { gid }
@@ -47,6 +48,14 @@ final class Model: ObservableObject {
     @Published var imported = UserDefaults.standard.string(forKey: "importedIPA")
     @Published var background: URL?
     var installStarted = Date()
+    let gameLog = GameLog()
+    let discord = DiscordPresence()
+    let opened = Date()
+    var readingNews = false
+    var idleSince: Date?
+    /// Keeps the timer firing while the launcher is in the background, so the status stays current.
+    let awake = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep,
+                                                      reason: "Keeping the Discord status current")
     var timer: Timer?
 
     var containers: URL { home.appendingPathComponent("Library/Containers") }
@@ -300,6 +309,7 @@ final class Model: ObservableObject {
             return
         }
         log("launch requested, version \(installedVersion ?? "?")")
+        attachGameLog()  // before the game starts, to catch its first messages
         message = "Starting Limbus Company…"
         NSWorkspace.shared.openApplication(at: gameApp, configuration: .init()) { _, error in
             DispatchQueue.main.async {
@@ -437,14 +447,17 @@ final class Model: ObservableObject {
             lastPlayed = Date()
             saveStats()
             log("session ended")
+            detachGameLog()
         }
+        if now { attachGameLog() }
         running = now
+        updatePresence()
     }
 
     // MARK: network
 
     func fetch() {
-        let newsURL = URL(string: "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=1973530&count=8&maxlength=1&feeds=steam_community_announcements")!
+        let newsURL = URL(string: "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=1973530&count=8&maxlength=0&feeds=steam_community_announcements")!
         URLSession.shared.dataTask(with: newsURL) { data, _, _ in
             struct Root: Decodable { struct App: Decodable { let newsitems: [NewsItem] }; let appnews: App }
             let items = data.flatMap { try? JSONDecoder().decode(Root.self, from: $0) }?.appnews.newsitems
@@ -474,5 +487,6 @@ final class Model: ObservableObject {
 
     func stop() {
         setRunning(false)
+        gameLog.stop()
     }
 }

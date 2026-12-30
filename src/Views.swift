@@ -83,6 +83,10 @@ struct Row: View {
 
 struct ContentView: View {
     @ObservedObject var model: Model
+    @Environment(\.accessibilityReduceMotion) var still
+    @State var splash = true
+    @State var menuOpen = false
+    @State var reading: NewsItem?
 
     var body: some View {
         Group {
@@ -93,12 +97,45 @@ struct ContentView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 HStack(spacing: 0) {
-                    main
-                    newsColumn.frame(width: 290)
+                    ZStack {
+                        main
+                        if menuOpen {
+                            Color.black.opacity(0.001).onTapGesture { showMenu(false) }
+                            MorePanel(items: menuItems) { showMenu(false) }
+                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                                .padding(.trailing, 36).padding(.bottom, 86)
+                                .transition(.scale(scale: 0.85, anchor: .bottomTrailing).combined(with: .opacity))
+                        }
+                        if let item = reading {
+                            NewsReader(item: item, openOnSteam: { openNews(item) }) {
+                                withAnimation(.easeInOut(duration: 0.28)) { reading = nil }
+                            }
+                            .id(item.id)
+                            .transition(.move(edge: .trailing).combined(with: .opacity))
+                        }
+                    }
+                    .clipped()
+                    newsColumn.frame(width: 290).rise(!splash, 0.3)
                 }
             }
         }
         .frame(minWidth: 900, minHeight: 500)
+        .onChange(of: reading?.id) { _, id in
+            model.readingNews = id != nil
+            model.updatePresence()
+        }
+        .overlay {
+            if splash {
+                SplashView { withAnimation(.easeInOut(duration: 0.45)) { splash = false } }
+                    .transition(.opacity)
+            }
+        }
+        .onAppear { if still { splash = false } }
+        .onReceive(model.$news) { news in
+            let args = CommandLine.arguments
+            if args.contains("--show-news") { reading = news.first }
+            if args.contains("--show-menu") { menuOpen = true }
+        }
         .background {
             if model.imported == nil {
                 Color.black
@@ -115,16 +152,16 @@ struct ContentView: View {
     var main: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("LIMBUS COMPANY").font(.system(size: 34, weight: .heavy, design: .serif)).kerning(3)
-                .lineLimit(1).minimumScaleFactor(0.7)
-            Text("LAUNCHER").font(.system(size: 11, weight: .semibold)).kerning(8).foregroundStyle(gold)
-                .padding(.top, 4)
+                .lineLimit(1).minimumScaleFactor(0.7).rise(!splash, 0)
+            Text("LIMBUSINTOSH").font(.system(size: 11, weight: .semibold)).kerning(8).foregroundStyle(gold)
+                .padding(.top, 4).rise(!splash, 0.06)
             Text("Unofficial fan project").font(.caption2).foregroundStyle(.secondary).padding(.top, 4)
             if let update = model.update {
                 Button("Update Launcher to \(update.version)") { model.installUpdate() }
                     .buttonStyle(.link).tint(gold).font(.caption).padding(.top, 8).disabled(model.busy)
             }
 
-            status.padding(.top, 32)
+            status.padding(.top, 32).rise(!splash, 0.12)
 
             ConsoleView(lines: model.console)
                 .frame(minHeight: 16, maxHeight: .infinity)
@@ -147,6 +184,7 @@ struct ContentView: View {
                 Spacer()
                 moreMenu
             }
+            .rise(!splash, 0.22)
         }
         .padding(.horizontal, 36)
         .padding(.top, 52)
@@ -198,32 +236,40 @@ struct ContentView: View {
     }
 
     var moreMenu: some View {
-        Menu {
-            Button("Choose IPA…") { model.chooseIPA() }
-            if model.pendingUpdate != nil { Button("Play Without Updating") { model.play() } }
-            if model.installedVersion != nil {
-                Button("Reinstall from IPA \(model.ipaVersion ?? "")") { model.install() }.disabled(model.running)
-            }
-            Divider()
-            Button("Show Game Data") { model.open(model.gameData) }
-            Button("Set Background…") { model.chooseBackground() }
-            if model.background != nil { Button("Remove Background") { model.removeBackground() } }
-            Divider()
-            Button("Set IPA Folder…") { model.chooseIPAFolder() }
-            Button("Show IPA Folder") { model.open(model.ipaFolder) }
-            Button("Show Launcher Log") { model.open(model.store) }
-            Divider()
-            Button("Check for Updates…") { model.checkForUpdates(manual: true) }
-            Button("Open PlayCover") { if let app = model.playCover { model.open(app) } }
-                .disabled(model.playCover == nil)
-        } label: {
+        Button { showMenu(!menuOpen) } label: {
             Image(systemName: "ellipsis").font(.system(size: 16, weight: .semibold))
+                .rotationEffect(.degrees(menuOpen ? 90 : 0))
         }
-        .menuStyle(.button)
-        .menuIndicator(.hidden)
         .buttonStyle(SecondaryStyle())
-        .fixedSize()
         .help("More options")
+    }
+
+    func showMenu(_ open: Bool) {
+        withAnimation(still ? nil : .spring(response: 0.3, dampingFraction: 0.75)) { menuOpen = open }
+    }
+
+    var menuItems: [PanelItem] {
+        var items = [PanelItem(id: "Choose IPA…") { model.chooseIPA() }]
+        if model.pendingUpdate != nil { items.append(PanelItem(id: "Play Without Updating") { model.play() }) }
+        if model.installedVersion != nil {
+            items.append(PanelItem(id: "Reinstall from IPA \(model.ipaVersion ?? "")", disabled: model.running) { model.install() })
+        }
+        items.append(PanelItem(id: "Show Game Data") { model.open(model.gameData) })
+        items.append(PanelItem(id: "Set Background…") { model.chooseBackground() })
+        if model.background != nil { items.append(PanelItem(id: "Remove Background") { model.removeBackground() }) }
+        items.append(PanelItem(id: "Set IPA Folder…") { model.chooseIPAFolder() })
+        items.append(PanelItem(id: "Show IPA Folder") { model.open(model.ipaFolder) })
+        items.append(PanelItem(id: "Show Launcher Log") { model.open(model.store) })
+        items.append(PanelItem(id: "Open Game Log") { model.open(model.gameLogFile) })
+        items.append(PanelItem(id: model.discordOn ? "Turn Off Discord Status" : "Turn On Discord Status") { model.toggleDiscord() })
+        items.append(PanelItem(id: "Discord Application ID…") { model.setUpDiscord() })
+        items.append(PanelItem(id: "Check for Updates…") { model.checkForUpdates(manual: true) })
+        items.append(PanelItem(id: "Open PlayCover", disabled: model.playCover == nil) { if let app = model.playCover { model.open(app) } })
+        return items
+    }
+
+    func openNews(_ item: NewsItem) {
+        if let url = URL(string: item.url), url.scheme == "https" { model.open(url) }
     }
 
     @ViewBuilder var primaryButton: some View {
@@ -260,10 +306,8 @@ struct ContentView: View {
                 VStack(spacing: 0) {
                     ForEach(model.news) { item in
                         Button {
-                            if let url = URL(string: item.url), url.scheme == "https" {
-                                model.log("opened news: \(item.title)")
-                                model.open(url)
-                            }
+                            model.log("opened news: \(item.title)")
+                            withAnimation(still ? nil : .easeInOut(duration: 0.28)) { menuOpen = false; reading = item }
                         } label: {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(item.title).font(.system(size: 12, weight: .medium))
