@@ -18,7 +18,9 @@ final class DiscordPresence {
             let start = Int(since.timeIntervalSince1970)
             let key = "\(details)|\(state)|\(start)"
             if self.sent == key { return }
-            let activity: [String: Any] = ["details": details, "state": state, "timestamps": ["start": start]]
+            let activity: [String: Any] = ["details": details, "state": state, "timestamps": ["start": start],
+                                           "buttons": [["label": "Get Limbusintosh",
+                                                        "url": "https://limbusintosh.toastty.workers.dev/"]]]
             let ok = self.send(1, ["cmd": "SET_ACTIVITY", "nonce": UUID().uuidString,
                                    "args": ["pid": Int(ProcessInfo.processInfo.processIdentifier), "activity": activity]])
             if ok { self.sent = key } else { self.disconnect() }
