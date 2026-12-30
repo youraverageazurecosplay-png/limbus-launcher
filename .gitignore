@@ -1,7 +1,10 @@
 data/
 build/
+vendor/PlayCover.zip
 *.app
 .DS_Store
 .wrangler/
 WORKLOG.md
 site/public/LimbusLauncher.zip
+site/public/version.json
+site/public/LimbusLauncher.dmg

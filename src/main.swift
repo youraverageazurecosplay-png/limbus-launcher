@@ -18,6 +18,10 @@ final class Delegate: NSObject, NSApplicationDelegate {
         model.start()
 
         let args = CommandLine.arguments
+        // For testing a background without changing the saved setting.
+        if let i = args.firstIndex(of: "--background"), i + 1 < args.count {
+            model.background = URL(fileURLWithPath: args[i + 1])
+        }
         if let i = args.firstIndex(of: "--snapshot"), i + 1 < args.count {
             // Renders the window's own view to a PNG for checking the layout.
             window.orderFrontRegardless()
@@ -28,6 +32,9 @@ final class Delegate: NSObject, NSApplicationDelegate {
                     try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: args[i + 1]))
                 }
                 print("installed=\(self.model.installedVersion ?? "none") store=\(self.model.storeVersion ?? "none") ipa=\(self.model.ipaVersion ?? "none") broken=\(self.model.brokenLinks()) playcover=\(self.model.playCover?.path ?? "none") news=\(self.model.news.count)")
+                if let player = LoopingVideoView.current?.player {
+                    print("video time=\(player.currentTime().seconds) rate=\(player.rate) error=\(player.currentItem?.error?.localizedDescription ?? "none")")
+                }
                 NSApp.terminate(nil)
             }
             return
@@ -37,10 +44,12 @@ final class Delegate: NSObject, NSApplicationDelegate {
         model.log("launcher opened")
     }
 
+    @objc func checkForUpdates() { model.checkForUpdates(manual: true) }
+
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         if !model.busy { return .terminateNow }
-        model.message = "Still moving game data. Quit after it finishes."
+        model.message = "Still working. Quit after it finishes."
         return .terminateCancel
     }
 
@@ -56,6 +65,8 @@ let menu = NSMenu()
 let appItem = NSMenuItem()
 menu.addItem(appItem)
 let appMenu = NSMenu()
+appMenu.addItem(withTitle: "Check for Updates…", action: #selector(Delegate.checkForUpdates), keyEquivalent: "")
+appMenu.addItem(.separator())
 appMenu.addItem(withTitle: "Quit Limbus Launcher", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 appItem.submenu = appMenu
 app.mainMenu = menu

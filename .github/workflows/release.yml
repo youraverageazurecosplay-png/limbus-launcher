@@ -1,0 +1,34 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get PlayCover 3.1.0
+        run: |
+          gh release download 3.1.0 -R PlayCover/PlayCover -p PlayCover_3.1.0.dmg
+          hdiutil attach PlayCover_3.1.0.dmg -nobrowse -readonly -mountpoint /tmp/playcover
+          codesign --verify --deep --strict -R='anchor apple generic and certificate leaf[subject.OU] = "792V9HMJW3"' /tmp/playcover/PlayCover.app
+          sudo ditto /tmp/playcover/PlayCover.app /Applications/PlayCover.app
+          hdiutil detach /tmp/playcover
+      - name: Build app, zip and disk image
+        run: ./release.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LimbusLauncher
+          path: |
+            site/public/LimbusLauncher.dmg
+            site/public/LimbusLauncher.zip
+      - name: Publish release
+        if: github.ref_type == 'tag'
+        run: gh release create "$GITHUB_REF_NAME" site/public/LimbusLauncher.dmg site/public/LimbusLauncher.zip --generate-notes

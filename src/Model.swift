@@ -39,6 +39,13 @@ final class Model: ObservableObject {
     var scanning = false
     var pickedByHand = false
     @Published var installing: String?
+    @Published var update: Release?
+    @Published var loginVideo: URL?
+    @Published var loadingBackground = false
+    @Published var console: [ConsoleLine] = []
+    /// The IPA brought in with Import IPA. Until there is one, the window is just that button.
+    @Published var imported = UserDefaults.standard.string(forKey: "importedIPA")
+    @Published var background: URL?
     var installStarted = Date()
     var timer: Timer?
 
@@ -50,6 +57,39 @@ final class Model: ObservableObject {
     /// Where IPAs (and an optional data backup) are kept. Downloads unless the user picks another.
     var ipaFolder: URL {
         UserDefaults.standard.string(forKey: "ipaFolder").map { URL(fileURLWithPath: $0) } ?? downloads
+    }
+
+    var supportFolder: URL { home.appendingPathComponent("Library/Application Support/Limbus Launcher") }
+
+    func loadBackground() {
+        let name = UserDefaults.standard.string(forKey: "background")
+        let file = name.map { supportFolder.appendingPathComponent($0) }
+        background = file.flatMap { fm.fileExists(atPath: $0.path) ? $0 : nil }
+    }
+
+    func chooseBackground() {
+        let panel = NSOpenPanel()
+        panel.message = "Choose a video, GIF or picture for the background"
+        panel.allowedContentTypes = [.movie, .image]
+        guard panel.runModal() == .OK, let source = panel.url else { return }
+        do {
+            try fm.createDirectory(at: supportFolder, withIntermediateDirectories: true)
+            // A new name each time, so the view reloads.
+            let name = "background-\(Int(Date().timeIntervalSince1970)).\(source.pathExtension.lowercased())"
+            try fm.copyItem(at: source, to: supportFolder.appendingPathComponent(name))
+            removeBackground()
+            UserDefaults.standard.set(name, forKey: "background")
+            loadBackground()
+        } catch {
+            message = "Could not use that file: \(error.localizedDescription)"
+        }
+    }
+
+    /// Deletes only the launcher's own copy.
+    func removeBackground() {
+        if let file = background { try? fm.removeItem(at: file) }
+        UserDefaults.standard.removeObject(forKey: "background")
+        background = nil
     }
 
     func chooseIPAFolder() {
@@ -75,6 +115,8 @@ final class Model: ObservableObject {
     }()
 
     func log(_ text: String) {
+        console.append(ConsoleLine(text: text.prefix(1).uppercased() + text.dropFirst()))
+        if console.count > 40 { console.removeFirst() }
         let line = "\(ISO8601DateFormatter().string(from: Date())) \(text)\n"
         let file = store.appendingPathComponent("launcher.log")
         if let handle = try? FileHandle(forWritingTo: file) {
@@ -90,7 +132,9 @@ final class Model: ObservableObject {
 
     func refresh() {
         let info = NSDictionary(contentsOf: gameApp.appendingPathComponent("Info.plist"))
-        installedVersion = info?["CFBundleShortVersionString"] as? String
+        let found = info?["CFBundleShortVersionString"] as? String
+        if found != installedVersion { log(found.map { "game version \($0) detected" } ?? "game not installed") }
+        installedVersion = found
         playCover = NSWorkspace.shared.urlForApplication(withBundleIdentifier: playCoverID)
         if let file = ipa, !fm.fileExists(atPath: file.path) { ipa = nil; ipaVersion = nil; pickedByHand = false }
         findNewestIPA()
@@ -117,13 +161,17 @@ final class Model: ObservableObject {
         if scanning || pickedByHand { return }
         scanning = true
         let folders = [ipaFolder, downloads]
+        let chosen = imported.map { URL(fileURLWithPath: $0) }
         var known = ipaCache
         DispatchQueue.global().async {
             var best: (URL, String)?
+            var found = chosen.map { FileManager.default.fileExists(atPath: $0.path) ? [$0] : [] } ?? []
             for folder in folders {
-                let files = (try? FileManager.default.contentsOfDirectory(at: folder,
+                found += (try? FileManager.default.contentsOfDirectory(at: folder,
                     includingPropertiesForKeys: [.fileSizeKey, .contentModificationDateKey])) ?? []
-                for file in files where file.pathExtension.lowercased() == "ipa" && !file.lastPathComponent.hasPrefix("._") {
+            }
+            do {
+                for file in found where file.pathExtension.lowercased() == "ipa" && !file.lastPathComponent.hasPrefix("._") {
                     let v = try? file.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
                     let key = "\(file.path)|\(v?.fileSize ?? 0)|\(v?.contentModificationDate?.timeIntervalSince1970 ?? 0)"
                     let version = known[key] ?? ipaGameVersion(file) ?? ""
@@ -271,12 +319,16 @@ final class Model: ObservableObject {
         panel.allowedContentTypes = [.init(filenameExtension: "ipa")!]
         if panel.runModal() == .OK, let url = panel.url {
             guard let version = ipaGameVersion(url) else {
-                message = "That file is not a Limbus Company IPA."
+                alert("Could not import", "That file is not a Limbus Company IPA.")
                 return
             }
             pickedByHand = true
             ipa = url
             ipaVersion = version
+            imported = url.path
+            UserDefaults.standard.set(url.path, forKey: "importedIPA")
+            log("imported \(url.lastPathComponent), version \(version)")
+            loadLoginVideo()
         }
     }
 
@@ -397,6 +449,7 @@ final class Model: ObservableObject {
             struct Root: Decodable { struct App: Decodable { let newsitems: [NewsItem] }; let appnews: App }
             let items = data.flatMap { try? JSONDecoder().decode(Root.self, from: $0) }?.appnews.newsitems
             DispatchQueue.main.async {
+                self.log(items == nil ? "news unavailable" : "news updated")
                 self.news = items ?? self.news
                 self.newsError = items == nil ? "News is unavailable. Check your connection." : nil
             }
@@ -411,8 +464,11 @@ final class Model: ObservableObject {
 
     func start() {
         loadStats()
+        loadBackground()
+        loadLoginVideo()
         refresh()
         fetch()
+        checkForUpdates(manual: false)
         timer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in self?.refresh() }
     }
 

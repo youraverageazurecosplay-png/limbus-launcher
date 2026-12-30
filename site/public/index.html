@@ -8,7 +8,7 @@
 <style>
   :root { --gold:#dbb366; --crimson:#9e171c; }
   * { box-sizing:border-box; margin:0; padding:0 }
-  body { background:linear-gradient(150deg,#2b0d12,#0f0a0d 60%); min-height:100vh; color:#ece6e3; font:16px/1.6 -apple-system,system-ui,sans-serif }
+  body { background:#000; min-height:100vh; color:#ece6e3; font:16px/1.6 -apple-system,system-ui,sans-serif }
   main { max-width:760px; margin:0 auto; padding:72px 24px }
   img { width:88px; height:88px }
   h1 { font:800 46px/1.1 ui-serif,Georgia,serif; letter-spacing:3px; margin-top:20px }
@@ -21,6 +21,38 @@
   h2 { font-size:13px; letter-spacing:3px; text-transform:uppercase; color:var(--gold); margin-bottom:8px }
   ol { padding-left:20px }
   footer { margin-top:56px; font-size:13px; color:#9d9290 }
+  footer a { color:var(--gold) }
+  .button { transition:transform .2s, box-shadow .2s }
+  .button:hover, .button:focus-visible { transform:translateY(-2px); box-shadow:0 8px 28px #9e171c80 }
+  .button:active { transform:translateY(0) }
+  li { transition:padding-left .2s, color .2s }
+  li:hover { padding-left:10px; color:var(--gold) }
+  /* Motion only for people who have not asked their system to reduce it. */
+  @media (prefers-reduced-motion:no-preference) {
+    main > * { animation:rise .7s ease-out both }
+    main > :nth-child(2) { animation-delay:.08s }
+    main > :nth-child(3) { animation-delay:.16s }
+    main > :nth-child(4) { animation-delay:.24s }
+    main > :nth-child(5) { animation-delay:.32s }
+    main > :nth-child(6) { animation-delay:.40s }
+    main > :nth-child(n+7) { animation-delay:.48s }
+    img { animation:rise .7s ease-out both, float 5s ease-in-out 1s infinite }
+    @keyframes rise { from { opacity:0; translate:0 16px } to { opacity:1; translate:0 0 } }
+    @keyframes float { 50% { transform:translateY(-6px) } }
+  }
+  section { margin-top:56px }
+  section ul { margin:0 }
+  section ol li { padding:8px 0; border:0 }
+  li b { display:block }
+  details { border-bottom:1px solid #ffffff18; padding:14px 0 }
+  summary { cursor:pointer; font-weight:600 }
+  summary:hover, summary:focus-visible { color:var(--gold) }
+  details p { color:#cfc5c2; padding-top:8px }
+  summary { list-style:none; display:flex; justify-content:space-between; gap:16px }
+  summary::-webkit-details-marker { display:none }
+  summary::after { content:"+"; color:var(--gold); font-size:20px; line-height:1.2 }
+  details.open summary::after { transform:rotate(45deg) }
+  @media (prefers-reduced-motion:no-preference) { summary::after { transition:transform .3s ease } }
 </style>
 </head>
 <body>
@@ -29,21 +61,76 @@
   <h1>LIMBUS LAUNCHER</h1>
   <p class="sub">Unofficial fan project for macOS</p>
   <p class="lead">A small native launcher for playing Limbus Company on a Mac through PlayCover.</p>
-  <a class="button" href="LimbusLauncher.zip" download>Download for Mac</a>
-  <p class="small">Apple silicon, macOS 14 or later. Needs PlayCover and your own copy of the game.</p>
-  <ul>
-    <li>Play, and install a newer game IPA that you supply</li>
-    <li>Keep game data on an external drive</li>
-    <li>Repair broken game data links</li>
-    <li>News from Steam, version check and play time</li>
-  </ul>
-  <h2>First launch</h2>
-  <ol>
-    <li>Unzip and move Limbus Launcher to Applications.</li>
-    <li>Open it once. macOS will block it because it is not notarised by Apple.</li>
-    <li>Go to System Settings, Privacy &amp; Security, and choose Open Anyway.</li>
-  </ol>
-  <footer>Not affiliated with or endorsed by Project Moon. Limbus Company belongs to its owners. No game files are included.</footer>
+  <a class="button" href="LimbusLauncher.dmg" download>Download for Mac</a>
+  <p class="small">Apple silicon, macOS 14 or later. Needs your own copy of the game. PlayCover is included.</p>
+  <section>
+    <h2>Features</h2>
+    <ul>
+      <li><b>One-click play.</b> Start the game from a single window.</li>
+      <li><b>Game installs and updates.</b> Supply a newer IPA and the launcher installs it through PlayCover. It does not download IPAs.</li>
+      <li><b>PlayCover included.</b> If your Mac does not have it, the launcher can set it up.</li>
+      <li><b>Login screen background.</b> The launcher reads it from your own IPA, or you can choose your own video, GIF or picture.</li>
+      <li><b>Storage drive.</b> Copy game data to an external drive. The originals are not deleted.</li>
+      <li><b>Data link repair.</b> Point broken links at a backup copy of your game data.</li>
+      <li><b>Activity log, news and play time.</b> Steam announcements, version status and time played while the launcher is open.</li>
+      <li><b>Launcher updates.</b> It checks this site for a new version and updates when you choose.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Getting started</h2>
+    <ol>
+      <li>Open the download and drag Limbus Launcher to Applications.</li>
+      <li>Open it once. macOS will block it because it is not notarised by Apple.</li>
+      <li>Go to System Settings, Privacy &amp; Security, and choose Open Anyway.</li>
+      <li>Click Import IPA and choose your copy of the game.</li>
+      <li>If asked, set up PlayCover, then install the game and press Play.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Requirements</h2>
+    <ul>
+      <li>A Mac with Apple silicon</li>
+      <li>macOS 14 or later</li>
+      <li>Your own Limbus Company IPA</li>
+      <li>About 3 GB of free space to install the game, plus room for its downloaded data</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Questions</h2>
+    <details><summary>Does it include the game?</summary><p>No. No game files or artwork are included. You supply the IPA.</p></details>
+    <details><summary>Why does macOS ask for folder or drive access?</summary><p>The launcher needs to read your IPA and check your game data where you keep them.</p></details>
+    <details><summary>Do I need an account?</summary><p>The launcher has no account or sign-in. Signing in to the game happens inside the game.</p></details>
+    <details><summary>What does it connect to?</summary><p>Steam for news, Apple for the current App Store version, and this site for launcher updates.</p></details>
+    <details><summary>Is it official?</summary><p>No. It is a fan project and is not affiliated with Project Moon.</p></details>
+  </section>
+
+  <footer>Not affiliated with or endorsed by Project Moon. Limbus Company belongs to its owners. No game files are included. Includes <a href="https://github.com/PlayCover/PlayCover/tree/3.1.0">PlayCover 3.1.0</a>, licensed under GPLv3, with its source at that link.</footer>
 </main>
+<script>
+// Animates the question dropdowns open and closed. Without script they still work.
+const still = matchMedia('(prefers-reduced-motion: reduce)')
+for (const box of document.querySelectorAll('details')) {
+  let running
+  box.querySelector('summary').addEventListener('click', event => {
+    if (still.matches) { box.classList.toggle('open', !box.open); return }
+    event.preventDefault()
+    const from = box.offsetHeight
+    const opening = !box.classList.contains('open')
+    running?.cancel()
+    box.classList.toggle('open', opening)
+    box.style.overflow = 'hidden'
+    if (opening) box.open = true
+    const summary = box.querySelector('summary')
+    const style = getComputedStyle(box)
+    const closed = summary.offsetHeight + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + parseFloat(style.borderBottomWidth)
+    const to = opening ? box.offsetHeight : closed
+    running = box.animate({ height: [from + 'px', to + 'px'] }, { duration: 300, easing: 'ease' })
+    running.onfinish = () => { box.open = opening; box.style.overflow = '' }
+  })
+}
+</script>
 </body>
 </html>

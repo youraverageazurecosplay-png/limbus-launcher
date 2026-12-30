@@ -15,6 +15,12 @@ if [[ ! -f build/AppIcon.icns ]]; then
   iconutil -c icns build/AppIcon.iconset -o build/AppIcon.icns
 fi
 cp build/AppIcon.icns "$APP/Contents/Resources/"
+# PlayCover (GPLv3) ships unmodified inside the launcher, with its licence.
+if [[ ! -f vendor/PlayCover.zip ]]; then
+  [[ -d /Applications/PlayCover.app ]] || { echo "Install PlayCover first, so it can be bundled."; exit 1; }
+  ditto -c -k --keepParent /Applications/PlayCover.app vendor/PlayCover.zip
+fi
+cp vendor/PlayCover.zip vendor/PlayCover-LICENSE.txt "$APP/Contents/Resources/"
 cat > "$APP/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -23,11 +29,13 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
   <key>CFBundleIdentifier</key><string>local.limbus-launcher</string>
   <key>CFBundleName</key><string>Limbus Launcher</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>1.0</string>
+  <key>CFBundleShortVersionString</key><string>1.1</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST
-codesign --force --sign - "$APP"
+# A stable certificate lets macOS remember folder permissions between builds.
+SIGN_ID="${SIGN_ID:-$(security find-identity -v -p codesigning | awk '/Apple Development/{print $2; exit}')}"
+codesign --force --sign "${SIGN_ID:--}" "$APP"
 echo "Built $PWD/$APP"
