@@ -1,0 +1,7 @@
+data/
+build/
+*.app
+.DS_Store
+.wrangler/
+WORKLOG.md
+site/public/LimbusLauncher.zip
