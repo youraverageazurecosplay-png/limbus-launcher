@@ -1,4 +1,4 @@
-# Limbus Launcher
+# Limbusintosh
 
 An unofficial macOS launcher for Limbus Company running under PlayCover. Not affiliated with or endorsed by Project Moon.
 No game files are included.

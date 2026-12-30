@@ -1,5 +1,5 @@
 # Layout for dmgbuild, which writes the window settings without needing Finder.
-app = "Limbus Launcher.app"
+app = "Limbusintosh.app"
 format = "UDZO"
 files = [app]
 symlinks = {"Applications": "/Applications"}

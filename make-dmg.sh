@@ -7,5 +7,5 @@ if [[ ! -x build/venv/bin/dmgbuild ]]; then
   build/venv/bin/pip install --quiet dmgbuild
 fi
 swift dmg-background.swift build
-rm -f site/public/LimbusLauncher.dmg
-build/venv/bin/dmgbuild -s dmg-settings.py "Limbus Launcher" site/public/LimbusLauncher.dmg
+rm -f site/public/Limbusintosh.dmg
+build/venv/bin/dmgbuild -s dmg-settings.py "Limbusintosh" site/public/Limbusintosh.dmg

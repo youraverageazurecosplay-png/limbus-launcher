@@ -1,3 +1,8 @@
+// Carries settings files over from the old name, Limbus Launcher.
+let supportRoot = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support")
+try? FileManager.default.moveItem(at: supportRoot.appendingPathComponent("Limbus Launcher"),
+                                  to: supportRoot.appendingPathComponent("Limbusintosh"))
+
 import AppKit
 import SwiftUI
 
@@ -9,7 +14,7 @@ final class Delegate: NSObject, NSApplicationDelegate {
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 920, height: 500),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                           backing: .buffered, defer: false)
-        window.title = "Limbus Launcher"
+        window.title = "Limbusintosh"
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.appearance = NSAppearance(named: .darkAqua)
@@ -67,7 +72,7 @@ menu.addItem(appItem)
 let appMenu = NSMenu()
 appMenu.addItem(withTitle: "Check for Updates…", action: #selector(Delegate.checkForUpdates), keyEquivalent: "")
 appMenu.addItem(.separator())
-appMenu.addItem(withTitle: "Quit Limbus Launcher", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+appMenu.addItem(withTitle: "Quit Limbusintosh", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 appItem.submenu = appMenu
 app.mainMenu = menu
 app.run()

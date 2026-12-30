@@ -1,10 +1,10 @@
 #!/bin/zsh
-# Builds "Limbus Launcher.app" next to this script.
+# Builds "Limbusintosh.app" next to this script.
 set -e
 cd "${0:A:h}"
-APP="Limbus Launcher.app"
+APP="Limbusintosh.app"
 mkdir -p build "$APP/Contents/MacOS" "$APP/Contents/Resources"
-swiftc -O -target arm64-apple-macos14.0 src/*.swift -o "$APP/Contents/MacOS/LimbusLauncher"
+swiftc -O -target arm64-apple-macos14.0 src/*.swift -o "$APP/Contents/MacOS/Limbusintosh"
 if [[ ! -f build/AppIcon.icns ]]; then
   swift icon.swift build/icon.png
   mkdir -p build/AppIcon.iconset
@@ -25,11 +25,11 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleExecutable</key><string>LimbusLauncher</string>
+  <key>CFBundleExecutable</key><string>Limbusintosh</string>
   <key>CFBundleIdentifier</key><string>local.limbus-launcher</string>
-  <key>CFBundleName</key><string>Limbus Launcher</string>
+  <key>CFBundleName</key><string>Limbusintosh</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>1.1</string>
+  <key>CFBundleShortVersionString</key><string>1.2</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>NSHighResolutionCapable</key><true/>

@@ -8,7 +8,7 @@ struct Release: Decodable {
     let sha256: String
 }
 
-let updateFeed = URL(string: "https://limbus-launcher.toastty.workers.dev/version.json")!
+let updateFeed = URL(string: "https://limbusintosh.toastty.workers.dev/version.json")!
 let launcherID = "local.limbus-launcher"
 
 struct UpdateError: LocalizedError {
@@ -37,11 +37,11 @@ func installRelease(zip: URL, release: Release, over app: URL) throws {
     defer { try? fm.removeItem(at: work) }
     try runTool("/usr/bin/ditto", ["-x", "-k", zip.path, work.path])
 
-    let new = work.appendingPathComponent("Limbus Launcher.app")
+    let new = work.appendingPathComponent("Limbusintosh.app")
     let info = NSDictionary(contentsOf: new.appendingPathComponent("Contents/Info.plist"))
     guard info?["CFBundleIdentifier"] as? String == launcherID,
           info?["CFBundleShortVersionString"] as? String == release.version
-    else { throw UpdateError("The download is not Limbus Launcher \(release.version).") }
+    else { throw UpdateError("The download is not Limbusintosh \(release.version).") }
     try runTool("/usr/bin/codesign", ["--verify", "--strict", new.path])
     _ = try fm.replaceItemAt(app, withItemAt: new)
 }

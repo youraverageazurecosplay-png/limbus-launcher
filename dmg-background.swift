@@ -20,7 +20,7 @@ for (scale, name) in [(1, "background.png"), (2, "background@2x.png")] {
     arrow.move(to: NSPoint(x: 265, y: 210)); arrow.line(to: NSPoint(x: 375, y: 210))
     arrow.move(to: NSPoint(x: 350, y: 232)); arrow.line(to: NSPoint(x: 375, y: 210)); arrow.line(to: NSPoint(x: 350, y: 188))
     arrow.stroke()
-    let text = "Drag Limbus Launcher to Applications" as NSString
+    let text = "Drag Limbusintosh to Applications" as NSString
     let style: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 18, weight: .semibold),
                                                .foregroundColor: NSColor(white: 0.15, alpha: 1)]
     text.draw(at: NSPoint(x: (640 - text.size(withAttributes: style).width) / 2, y: 325), withAttributes: style)

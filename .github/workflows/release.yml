@@ -25,10 +25,10 @@ jobs:
         run: ./release.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: LimbusLauncher
+          name: Limbusintosh
           path: |
-            site/public/LimbusLauncher.dmg
-            site/public/LimbusLauncher.zip
+            site/public/Limbusintosh.dmg
+            site/public/Limbusintosh.zip
       - name: Publish release
         if: github.ref_type == 'tag'
-        run: gh release create "$GITHUB_REF_NAME" site/public/LimbusLauncher.dmg site/public/LimbusLauncher.zip --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" site/public/Limbusintosh.dmg site/public/Limbusintosh.zip --generate-notes

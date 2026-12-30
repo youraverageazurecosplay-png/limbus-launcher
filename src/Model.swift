@@ -59,7 +59,7 @@ final class Model: ObservableObject {
         UserDefaults.standard.string(forKey: "ipaFolder").map { URL(fileURLWithPath: $0) } ?? downloads
     }
 
-    var supportFolder: URL { home.appendingPathComponent("Library/Application Support/Limbus Launcher") }
+    var supportFolder: URL { home.appendingPathComponent("Library/Application Support/Limbusintosh") }
 
     func loadBackground() {
         let name = UserDefaults.standard.string(forKey: "background")
@@ -109,7 +109,7 @@ final class Model: ObservableObject {
         let parent = Bundle.main.bundleURL.deletingLastPathComponent()
         let dir = fm.fileExists(atPath: parent.appendingPathComponent("build.sh").path)
             ? parent.appendingPathComponent("data")
-            : home.appendingPathComponent("Library/Application Support/Limbus Launcher")
+            : home.appendingPathComponent("Library/Application Support/Limbusintosh")
         try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
     }()

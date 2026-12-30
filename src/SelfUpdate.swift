@@ -24,11 +24,11 @@ extension Model {
                 self.update = isNewer(release.version, than: self.appVersion) ? release : nil
                 guard manual else { return }
                 if self.update == nil {
-                    self.alert("Limbus Launcher is up to date", "Version \(self.appVersion)")
+                    self.alert("Limbusintosh is up to date", "Version \(self.appVersion)")
                     return
                 }
                 let box = NSAlert()
-                box.messageText = "Limbus Launcher \(release.version) is available"
+                box.messageText = "Limbusintosh \(release.version) is available"
                 box.informativeText = "You have \(self.appVersion). The launcher will restart."
                 box.addButton(withTitle: "Update")
                 box.addButton(withTitle: "Later")
